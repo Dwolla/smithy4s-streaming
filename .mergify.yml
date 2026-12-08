@@ -17,6 +17,14 @@ pull_request_rules:
   - status-success=Validate Steward Config (ubuntu-22.04, temurin@17)
   actions:
     merge: {}
+- name: Label core PRs
+  conditions:
+  - files~=^core/
+  actions:
+    label:
+      add:
+      - core
+      remove: []
 - name: Label eventstream PRs
   conditions:
   - files~=^eventstream/

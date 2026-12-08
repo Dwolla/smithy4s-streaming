@@ -92,7 +92,22 @@ lazy val testModels = project
     ),
   )
 
+// The protocol-neutral parts of event-stream clients: failure types and event decoding. Nothing here
+// may depend on AWS, so a non-AWS client or server can use it.
+lazy val core = project
+  .in(file("core"))
+  .dependsOn(eventstream % "compile->compile;test->test", testModels % Test)
+  .settings(stricterWarnings)
+  .settings(
+    name := "smithy4s-streaming-core",
+    libraryDependencies ++= Seq(
+      "com.disneystreaming.smithy4s" %% "smithy4s-json" % smithy4sVersion.value,
+      "org.scalameta" %% "munit" % "1.3.6" % Test,
+      "org.scalameta" %% "munit-scalacheck" % "1.3.1" % Test,
+    ),
+  )
+
 lazy val root = tlCrossRootProject
-  .aggregate(eventstream, testModels)
+  .aggregate(eventstream, core, testModels)
   .settings(name := "smithy4s-streaming")
   .enablePlugins(NoPublishPlugin)
