@@ -33,6 +33,14 @@ pull_request_rules:
       add:
       - eventstream
       remove: []
+- name: Label streaming PRs
+  conditions:
+  - files~=^streaming/
+  actions:
+    label:
+      add:
+      - streaming
+      remove: []
 - name: Label test-models PRs
   conditions:
   - files~=^test-models/

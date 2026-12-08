@@ -107,7 +107,22 @@ lazy val core = project
     ),
   )
 
+lazy val streaming = project
+  .in(file("streaming"))
+  .dependsOn(core % "compile->compile;test->test", eventstream % "compile->compile;test->test", testModels % Test)
+  .settings(stricterWarnings)
+  .settings(
+    name := "smithy4s-aws-streaming",
+    libraryDependencies ++= Seq(
+      "com.disneystreaming.smithy4s" %% "smithy4s-aws-http4s" % smithy4sVersion.value,
+      "com.disneystreaming.smithy4s" %% "smithy4s-json" % smithy4sVersion.value,
+      "org.scalameta" %% "munit" % "1.3.6" % Test,
+      "org.scalameta" %% "munit-scalacheck" % "1.3.1" % Test,
+      "org.typelevel" %% "munit-cats-effect" % "2.2.1" % Test,
+    ),
+  )
+
 lazy val root = tlCrossRootProject
-  .aggregate(eventstream, core, testModels)
+  .aggregate(eventstream, core, streaming, testModels)
   .settings(name := "smithy4s-streaming")
   .enablePlugins(NoPublishPlugin)
