@@ -127,6 +127,29 @@ lazy val streaming = project
     ),
   )
 
+// Calls real Bedrock, so the root does not aggregate it and CI's `test` never runs it. CI only
+// compiles it (below), so it can't rot. Run it with `sbt e2e/test`; see the README.
+lazy val e2e = project
+  .in(file("e2e"))
+  .enablePlugins(NoPublishPlugin)
+  .dependsOn(streaming, testModels)
+  .settings(stricterWarnings)
+  .settings(
+    name := "smithy4s-streaming-e2e",
+    libraryDependencies ++= Seq(
+      // Matches the http4s version the rest of the build resolves.
+      "org.http4s" %% "http4s-ember-client" % "0.23.36" % Test,
+      "org.scalameta" %% "munit" % "1.3.6" % Test,
+      "org.typelevel" %% "munit-cats-effect" % "2.2.1" % Test,
+    ),
+  )
+
+// The root does not aggregate e2e, so the formatting check sbt-typelevel adds does not cover it.
+ThisBuild / githubWorkflowBuild ++= Seq(
+  WorkflowStep.Sbt(List("e2e/scalafmtCheck", "e2e/Test/scalafmtCheck"), name = Some("Check e2e test formatting")),
+  WorkflowStep.Sbt(List("e2e/Test/compile"), name = Some("Compile end-to-end tests")),
+)
+
 lazy val root = tlCrossRootProject
   .aggregate(eventstream, core, streaming, testModels)
   .settings(name := "smithy4s-streaming")
