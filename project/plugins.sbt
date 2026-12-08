@@ -1,0 +1,4 @@
+addSbtPlugin("org.typelevel" % "sbt-typelevel-ci-release" % "0.8.7")
+addSbtPlugin("org.typelevel" % "sbt-typelevel-mergify" % "0.8.7")
+addSbtPlugin("org.typelevel" % "sbt-typelevel-settings" % "0.8.7")
+addSbtPlugin("org.scalameta" % "sbt-scalafmt" % "2.6.2")
