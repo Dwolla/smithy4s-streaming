@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Canonical check: mirrors the CI build steps sbt-typelevel generates, including the scalafmt checks,
+# compiling the end-to-end tests, and treating warnings as errors, as CI does. Run before every commit that claims
+# green.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+sbt 'set ThisBuild / tlFatalWarnings := true' githubWorkflowCheck scalafmtCheckAll scalafmtSbtCheck e2e/scalafmtCheck e2e/Test/scalafmtCheck +test +mimaReportBinaryIssues +doc +e2e/Test/compile
