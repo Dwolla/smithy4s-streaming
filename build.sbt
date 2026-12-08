@@ -18,6 +18,7 @@ ThisBuild / developers := List(
     url("https://dwolla.com")
   ),
 )
+ThisBuild / mergifyRequiredJobs ++= Seq("validate-steward")
 ThisBuild / mergifyStewardConfig ~= {
   _.map {
     _.withAuthor("dwolla-oss-scala-steward[bot]")
@@ -56,7 +57,42 @@ lazy val eventstream = project
     ),
   )
 
+// The version of smithy-model that smithy4s's codegen itself depends on; the Smithy trait jars below
+// must match it, or the codegen crashes. A Scala Steward bump of these belongs together with a smithy4s
+// bump, so .scala-steward.conf ignores them.
+val smithyCodegenVersion = "1.74.0"
+
+lazy val testModels = project
+  .in(file("test-models"))
+  .enablePlugins(NoPublishPlugin, Smithy4sCodegenPlugin)
+  .settings(stricterWarnings)
+  .settings(
+    name := "smithy4s-streaming-test-models",
+    // The AWS model jar's transitive dependencies pull in a newer Smithy than smithy4s's codegen
+    // uses, which crashes it (NoSuchMethodError in UnstableTrait). So the model jar is intransitive,
+    // and the Smithy trait jars it needs are pinned to the version the codegen itself depends on.
+    // The codegen picks the model up directly from the jar on the Smithy4s configuration; no
+    // smithy4sInputDirs extraction is needed. "smithy.rules" must be allowed because the generated
+    // Bedrock Runtime code references the endpoint-rules classes.
+    libraryDependencies ++= Seq(
+      ("software.amazon.api.models" % "bedrock-runtime" % "1.0.23" % Smithy4s).intransitive(),
+      "software.amazon.smithy" % "smithy-aws-traits" % smithyCodegenVersion % Smithy4s,
+      "software.amazon.smithy" % "smithy-rules-engine" % smithyCodegenVersion % Smithy4s,
+      "software.amazon.smithy" % "smithy-aws-endpoints" % smithyCodegenVersion % Smithy4s,
+      "software.amazon.smithy" % "smithy-aws-smoke-test-model" % smithyCodegenVersion % Smithy4s,
+      "software.amazon.smithy" % "smithy-smoke-test-traits" % smithyCodegenVersion % Smithy4s,
+      "com.disneystreaming.smithy4s" %% "smithy4s-core" % smithy4sVersion.value,
+      "com.disneystreaming.smithy4s" %% "smithy4s-aws-kernel" % smithy4sVersion.value,
+      "org.scalameta" %% "munit" % "1.3.6" % Test,
+    ),
+    smithy4sAllowedNamespaces := List(
+      "com.amazonaws.bedrockruntime",
+      "smithy.rules",
+      "com.dwolla.smithy4s.aws.streaming.fixture",
+    ),
+  )
+
 lazy val root = tlCrossRootProject
-  .aggregate(eventstream)
+  .aggregate(eventstream, testModels)
   .settings(name := "smithy4s-streaming")
   .enablePlugins(NoPublishPlugin)
