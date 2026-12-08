@@ -92,8 +92,8 @@ lazy val testModels = project
     ),
   )
 
-// The protocol-neutral parts of event-stream clients: failure types and event decoding. Nothing here
-// may depend on AWS, so a non-AWS client or server can use it.
+// The protocol-neutral parts of event-stream clients: failure types, the streamed response, and event
+// decoding. Nothing here may depend on AWS, so a non-AWS client or server can use it.
 lazy val core = project
   .in(file("core"))
   .dependsOn(eventstream % "compile->compile;test->test", testModels % Test)
@@ -101,7 +101,10 @@ lazy val core = project
   .settings(
     name := "smithy4s-streaming-core",
     libraryDependencies ++= Seq(
+      "com.disneystreaming.smithy4s" %% "smithy4s-http4s-kernel" % smithy4sVersion.value,
       "com.disneystreaming.smithy4s" %% "smithy4s-json" % smithy4sVersion.value,
+      // Matches the http4s version the rest of the build resolves.
+      "org.http4s" %% "http4s-client" % "0.23.36",
       "org.scalameta" %% "munit" % "1.3.6" % Test,
       "org.scalameta" %% "munit-scalacheck" % "1.3.1" % Test,
     ),
@@ -116,9 +119,11 @@ lazy val streaming = project
     libraryDependencies ++= Seq(
       "com.disneystreaming.smithy4s" %% "smithy4s-aws-http4s" % smithy4sVersion.value,
       "com.disneystreaming.smithy4s" %% "smithy4s-json" % smithy4sVersion.value,
+      "com.magine" %% "http4s-aws" % "6.7.0",
       "org.scalameta" %% "munit" % "1.3.6" % Test,
       "org.scalameta" %% "munit-scalacheck" % "1.3.1" % Test,
       "org.typelevel" %% "munit-cats-effect" % "2.2.1" % Test,
+      "org.typelevel" %% "cats-effect-testkit" % "3.7.1" % Test,
     ),
   )
 
